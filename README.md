@@ -2,11 +2,11 @@
   <img src="assets/LockScreenLogo.png" alt="Project Renexus" width="740">
 </p>
 
-# Renexus 0.3.0 — Custom package builder for HeadRush legacy
+# Renexus 1.0.0 — Custom package builder for HeadRush legacy
 
 **English** | [Português](README.pt-BR.md) | [Español](README.es.md)
 
-**Renexus 0.3.0** builds a custom update package for **HeadRush legacy** using the **Flex Prime 5.2.0** rootfs, the **MX5 2.7** container and **NexusCore** (version pinned by `nexuscore.lock`).
+**Renexus 1.0.0** builds a custom update package for **HeadRush legacy** using the **Flex Prime 5.2.0** rootfs, the **MX5 2.7** container and **NexusCore** (version pinned by `nexuscore.lock`).
 
 > **Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
 
@@ -189,6 +189,9 @@ python -m hrrescue console --reboot-loader
 ## Status and limitations
 
 **Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
+
+## Troubleshooting
+Some general problems during testing caused by the OS have already been reported and successfully fixed, if you have problems related to using nexusnet, check the `docs/Common fixes.md` 
 
 ## Legal and safety notice
 
