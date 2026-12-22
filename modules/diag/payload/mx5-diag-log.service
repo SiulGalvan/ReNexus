@@ -1,0 +1,12 @@
+[Unit]
+Description=MX5 registro continuo de memoria y CPU (solo lectura)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/mx5-diag-log
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+{
+  "id": "dns-no-dnssec", "version": "0.8.1", "api": 1, "order": 60, "owner": "renexus",
+  "descripcion": "systemd-resolved sin DNSSEC ni DNS-over-TLS (la conexión compartida de Windows no los soporta y HR Cloud se colgaba).",
+  "toca": [{"tipo": "file", "ruta": "/etc/systemd/resolved.conf"}]
+}

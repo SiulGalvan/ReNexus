@@ -1,0 +1,16 @@
+[Unit]
+Description=HR Rescue: borrar la particion de datos (una sola vez)
+DefaultDependencies=no
+ConditionPathExists=/usr/Evil/rescue/wipe
+RequiresMountsFor=/media/az01-internal
+After=media-az01\x2dinternal.mount
+Before=overlayfs-setup.service etc.mount var.mount local-fs.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/Evil/Scripts/hr-rescue-wipe.sh
+TimeoutSec=300
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=MX5 USB-Net 0.4.1 (RNDIS/ECM/NCM + internet por el PC + diagnostico)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/Evil/Scripts/mx5net-usb.sh daemon
+Nice=10
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

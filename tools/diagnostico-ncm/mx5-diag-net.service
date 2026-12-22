@@ -1,0 +1,12 @@
+[Unit]
+Description=Diagnostico: red USB NCM + consola root (temporal)
+After=local-fs.target sys-kernel-config.mount
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/Evil/Scripts/mx5-diag-net.sh
+
+[Install]
+WantedBy=multi-user.target

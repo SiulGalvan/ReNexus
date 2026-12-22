@@ -1,0 +1,8 @@
+#!/bin/sh
+# MX5 test build: the stock Flex script runs "mkfs.ext4", "tune2fs -O encrypt"
+# and "fsck.ext4 -y" on the user data partition. On an MX5 that partition already
+# holds user data, so this version only checks that the device is readable and
+# NEVER modifies it.
+device=/dev/disk/by-partuuid/931ad49d-ad59-0849-833a-9bf00af5b60e
+/sbin/e2label "$device" >/dev/null 2>&1
+exit 0

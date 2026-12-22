@@ -1,0 +1,30 @@
+#!/bin/sh
+# Respaldo unico de evil.db ANTES de que arranque Evil con el firmware de prueba.
+# Solo copia (nunca modifica ni borra evil.db). Si ya existe un respaldo, no lo pisa.
+# Destino: /data/Evil/backup_pre_fw/evil.db  (+ SHA256.txt y backup.log); compatible con restore_evil_db.sh (BK=/data/Evil/backup_pre_fw)
+SRC=/data/Evil/evil.db
+DST=/data/Evil/backup_pre_fw
+LOG=$DST/backup.log
+
+[ -f "$SRC" ] || exit 0
+mkdir -p "$DST" 2>/dev/null || exit 0
+{
+  echo "== $(date) uptime=$(cut -d' ' -f1 /proc/uptime)s kernel=$(uname -r)"
+  if [ -f "$DST/evil.db" ]; then
+    echo "ya existe un respaldo previo; no se toca"
+  else
+    cp -f "$SRC" "$DST/evil.db.tmp" && sync &&
+    a=$(sha256sum "$SRC" | cut -d' ' -f1) &&
+    b=$(sha256sum "$DST/evil.db.tmp" | cut -d' ' -f1) &&
+    if [ "$a" = "$b" ]; then
+      mv -f "$DST/evil.db.tmp" "$DST/evil.db"
+      echo "$a  evil.db" > "$DST/SHA256.txt"
+      echo "respaldo OK $a"
+    else
+      rm -f "$DST/evil.db.tmp"
+      echo "ERROR: hashes distintos ($a / $b); no se guardo respaldo"
+    fi
+    sync
+  fi
+} >> "$LOG" 2>&1
+exit 0

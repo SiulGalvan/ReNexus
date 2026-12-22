@@ -1,0 +1,50 @@
+[
+ {
+  "desde": "0x1478968",
+  "largo": 8,
+  "sha256_original": "3f0a78e8b9e22d5f269b3ea61fe31dc951eaba8f574b54498c5fd10590e76a00",
+  "nuevo_hex": "0100a0e31eff2fe1"
+ },
+ {
+  "desde": "0x193e654",
+  "largo": 28,
+  "sha256_original": "d1b11de3e2a33ced9990200f8266fac3df80dbfe78cef6e800c958d360e4ef60",
+  "nuevo_hex": "74727565202020202020202020202020202020202020202020202020"
+ },
+ {
+  "desde": "0x193e961",
+  "largo": 28,
+  "sha256_original": "d1b11de3e2a33ced9990200f8266fac3df80dbfe78cef6e800c958d360e4ef60",
+  "nuevo_hex": "74727565202020202020202020202020202020202020202020202020"
+ },
+ {
+  "desde": "0x21ff8f8",
+  "largo": 16,
+  "sha256_original": "2df46a26f656d45e6b49228ebfa8fa76a596b50d415350efe88e38975a723824",
+  "nuevo_hex": "74727565202020202020202020202020"
+ },
+ {
+  "desde": "0x2253a9c",
+  "largo": 63,
+  "sha256_original": "076cb3b2a08e812c8e60fb4c8ab817ef4e5ef89c078356646c545b2c065b5baf",
+  "nuevo_hex": "747275652020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+ },
+ {
+  "desde": "0x25ab763",
+  "largo": 1,
+  "sha256_original": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+  "nuevo_hex": "78"
+ },
+ {
+  "desde": "0x29eddd6",
+  "largo": 1,
+  "sha256_original": "333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3",
+  "nuevo_hex": "58"
+ },
+ {
+  "desde": "0x29f0866",
+  "largo": 1,
+  "sha256_original": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+  "nuevo_hex": "58"
+ }
+]

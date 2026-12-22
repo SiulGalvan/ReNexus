@@ -1,0 +1,5 @@
+{
+  "id": "ssh-key", "version": "0.8.1", "api": 1, "order": 70, "owner": "renexus",
+  "descripcion": "Añade la clave pública SSH del usuario a /root/.ssh/authorized_keys. La clave la aporta el usuario (parámetro ssh_pubkey); nunca se guarda en el repositorio.",
+  "toca": [{"tipo": "file", "ruta": "/root/.ssh/authorized_keys"}]
+}

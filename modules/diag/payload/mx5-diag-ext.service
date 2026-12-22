@@ -1,0 +1,13 @@
+[Unit]
+Description=MX5 diagnostico expandido (solo lectura)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/mx5-diag-ext
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+{
+  "id": "evil-gates", "version": "0.8.1", "api": 1, "order": 50, "owner": "renexus",
+  "descripcion": "Pasarelas de Evil de la 5.2 en la MX5: red (isConnected), isWindows, acceso al menú DEV, más la invalidación de 3 unidades QV4 precompiladas.",
+  "toca": [
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x1478968", "hasta": "0x1478970"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x193e654", "hasta": "0x193e670"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x193e961", "hasta": "0x193e97d"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x21ff8f8", "hasta": "0x21ff908"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x2253a9c", "hasta": "0x2253adb"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x25ab763", "hasta": "0x25ab764"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x29eddd6", "hasta": "0x29eddd7"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x29f0866", "hasta": "0x29f0867"}
+  ],
+  "notas": "Los parches se verifican por sha256 de los bytes originales (el repositorio no contiene contenido de Evil). Agrupados en un solo módulo porque los 3 bytes de invalidación QV4 no están asignados a cada parche QML: separarlos exige probarlo en hardware."
+}

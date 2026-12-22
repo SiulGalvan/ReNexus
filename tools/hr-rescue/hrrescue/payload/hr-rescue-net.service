@@ -1,0 +1,13 @@
+[Unit]
+Description=HR Rescue: red USB y consola de diagnostico (temporal)
+ConditionPathExists=/usr/Evil/rescue/netmode
+After=local-fs.target sys-kernel-config.mount
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/Evil/Scripts/hr-rescue-net.sh
+
+[Install]
+WantedBy=multi-user.target

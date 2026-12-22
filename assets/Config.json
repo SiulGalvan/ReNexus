@@ -1,0 +1,18 @@
+{
+    "config": {
+        "appName": "ReNexus MX5",
+        "startButtonText": "Install ReNexus 0.8.1",
+        "deviceName": "HeadRush MX5",
+        "notConnectedTitle": "HEADRUSH MX5 IS NOT DETECTED",
+        "notConnectedSubtitle": "Put the HeadRush MX5 into firmware update mode and connect it to this computer via USB",
+        "notConnectedDescription": "To put the HeadRush MX5 into firmware update mode, go to the “global settings” page, tap the more actions button (…), and tap “firmware update”. ",
+        "notPoweredTitle": "HEADRUSH MX5 IS NOT PLUGGED IN",
+        "notPoweredSubtitle": "Please connect the power supply and retry",
+        "doNotSwitchOff": "Do not power off or disconnect the HeadRush MX5",
+        "startButtonY": 0.78,
+        "startButtonWidth": 0.6,
+        "startButtonHeight": 0.07,
+        "allowUpdateOnBattery": true,
+        "forceUpdate": true
+    }
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respaldo del motor Evil</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#5d6672;--bd:#d9dde3;--ac:#0a6cff;--ok:#117a3d;--bad:#b3261e;--warn:#9a5b00;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--card:#1d2127;--tx:#e8ebef;--mut:#9aa4b1;--bd:#2f353d;--ac:#5b9dff;--ok:#4cc17b;--bad:#ff7a70;--warn:#f0b34a;--code:#12151a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin:0 0 14px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;margin:6px 0}
+select,input[type=text]{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:9px 16px;border-radius:6px;border:1px solid var(--ac);background:var(--ac);color:#fff;font:inherit;cursor:pointer}
+button.sec{background:transparent;color:var(--ac)}
+button.danger{border-color:var(--bad);background:transparent;color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd)}
+.opt:first-of-type{border-top:0}
+.opt input{margin-top:4px}
+.opt small{color:var(--mut);display:block}
+.msg{padding:9px 12px;border-radius:6px;margin:8px 0;background:var(--code)}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:6px;padding:10px;max-height:260px;overflow:auto;font:12.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:8px 0 0}
+progress{width:100%;height:16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left}
+.mut{color:var(--mut)}.hide{display:none}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Respaldo del motor Evil</h1>
+<p class="sub">Copia el motor 2.7, el sistema y los datos de la pedalera a esta PC antes de instalar la 5.2. No modifica nada en la pedalera.</p>
+
+<section id="s1">
+<h2>1. Conectar con la pedalera</h2>
+<p class="mut">Encendida, conectada por USB, con <b>USB Audio apagado</b> y con el firmware que incluye el Bridge. Cerrá MX-Edit u otros programas que usen su puerto MIDI.</p>
+<div id="portsBox"></div>
+<div class="row"><button id="bConnect">Conectar</button><button class="sec" id="bPorts">Buscar puertos de nuevo</button><span id="connState" class="mut"></span></div>
+<div id="connMsg"></div>
+</section>
+
+<section id="s2" class="hide">
+<h2>2. Qué respaldar</h2>
+<div id="scanInfo" class="mut"></div>
+<div id="opts"></div>
+<label>Carpeta de destino en la PC<input type="text" id="outdir"></label>
+<div id="scanMsg"></div>
+<div class="row"><button id="bBackup">Respaldar</button><button class="sec" id="bRescan">Revisar de nuevo</button></div>
+</section>
+
+<section id="s3" class="hide">
+<h2>3. Progreso</h2>
+<div id="phase" class="mut"></div>
+<progress id="bar" value="0" max="100"></progress>
+<div id="speed" class="mut"></div>
+<div class="row" style="margin-top:8px"><button class="danger" id="bCancel" disabled>Cancelar</button></div>
+<div id="result"></div>
+</section>
+
+<section>
+<h2>Verificar un respaldo ya hecho</h2>
+<p class="mut">Comprueba en la PC que los archivos no se corrompieron (no necesita la pedalera).</p>
+<label>Carpeta del respaldo<input type="text" id="vdir" placeholder="C:\Users\...\Documents\RespaldoEvil\Respaldo_..."></label>
+<div class="row"><button class="sec" id="bVerify">Verificar</button></div>
+</section>
+
+<section>
+<h2>Registro</h2>
+<pre id="log"></pre>
+</section>
+</main>
+<script>
+const T=new URLSearchParams(location.search).get('t')||'';
+let since=0, lastRunning=false, scan=null;
+const $=id=>document.getElementById(id);
+async function api(p,body){
+  const r=await fetch('/api/'+p,{method:body===undefined?'GET':'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fb(n){if(n>=2**30)return (n/2**30).toFixed(2)+' GiB';if(n>=2**20)return (n/2**20).toFixed(1)+' MiB';if(n>=1024)return Math.round(n/1024)+' KiB';return n+' B'}
+function msg(id,cls,t){$(id).innerHTML=t?'<div class="msg '+cls+'">'+esc(t)+'</div>':''}
+async function loadPorts(){
+  msg('connMsg','','');
+  try{
+    const r=await api('ports');
+    if(!r.ok){$('portsBox').innerHTML='';msg('connMsg','bad',r.error);return}
+    $('outdir').value=r.outdir||'';
+    const mk=(id,l,list,sel)=>'<label>'+l+'<select id="'+id+'">'+list.map(n=>'<option'+(n===sel?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>';
+    $('portsBox').innerHTML=mk('pin','Entrada MIDI',r.ins,r.auto_in)+mk('pout','Salida MIDI',r.outs,r.auto_out);
+    if(!r.auto) msg('connMsg','warn','No se identificó la pedalera sola. Elegí a mano los puertos con el nombre de la pedalera (o conectala y buscá de nuevo).');
+  }catch(e){msg('connMsg','bad',e.message)}
+}
+$('bPorts').onclick=loadPorts;
+$('bConnect').onclick=async()=>{
+  msg('connMsg','','');$('bConnect').disabled=true;
+  try{
+    const r=await api('connect',{in:$('pin').value,out:$('pout').value});
+    if(!r.ok){msg('connMsg','bad',r.error);return}
+    msg('connMsg','ok','Conectado: '+r.version);
+    $('s2').classList.remove('hide');
+    await doScan();
+  }catch(e){msg('connMsg','bad',e.message)}finally{$('bConnect').disabled=false}
+};
+async function doScan(){
+  msg('scanMsg','','');$('opts').innerHTML='';$('scanInfo').textContent='Revisando la pedalera (puede tardar un minuto)...';
+  try{
+    const r=await api('scan',{});
+    if(!r.ok){$('scanInfo').textContent='';msg('scanMsg','bad',r.error);return}
+    scan=r;
+    const sum=g=>r.items.filter(x=>x.group===g).reduce((a,x)=>a+x.raw,0);
+    const cnt=g=>r.items.filter(x=>x.group===g).length;
+    const i=r.info||{};
+    $('scanInfo').innerHTML='Equipo: <b>'+esc(i.model||'?')+'</b><br>Sistema: '+esc(i.uname||'?')+
+      '<br>Motor Evil (SHA-256): <code>'+esc((i.evil_sha256||'?').slice(0,16))+'…</code>'+
+      '<br>Espacio libre para trabajo temporal en la pedalera: <b>'+fb(r.free_kb*1024)+'</b>';
+    const opt=(id,t,d,g,on)=>'<div class="opt"><input type="checkbox" id="'+id+'"'+(on&&cnt(g)?' checked':'')+(cnt(g)?'':' disabled')+'><div><b>'+t+'</b>'+
+      (cnt(g)?' <span class="mut">(≈ '+fb(sum(g))+' sin comprimir)</span>':' <span class="mut">(no disponible)</span>')+'<small>'+d+'</small></div></div>';
+    $('opts').innerHTML=
+      opt('oEngine','Motor Evil','/usr/Evil completo (binario, scripts, bibliotecas) y servicios.','engine',true)+
+      opt('oSystem','Sistema completo (rootfs y kernel)','Imagen de la partición raíz, las particiones pequeñas de arranque y la cabecera del disco. Es lo más lento de bajar.','system',true)+
+      opt('oData','Datos de Evil','evil.db (rigs, setlists), presets, modelos NAM y demás datos. No incluye el contenido del disco USB de la pedalera.','data',true);
+    if(r.evil_active&&r.evil_active!=='active') msg('scanMsg','warn','El servicio evil figura como "'+r.evil_active+'".');
+    if((r.warnings||[]).length) msg('scanMsg','warn',r.warnings.join(' '));
+  }catch(e){$('scanInfo').textContent='';msg('scanMsg','bad',e.message)}
+}
+$('bRescan').onclick=doScan;
+$('bBackup').onclick=async()=>{
+  const o={engine:$('oEngine')&&$('oEngine').checked,system:$('oSystem')&&$('oSystem').checked,data:$('oData')&&$('oData').checked,outdir:$('outdir').value};
+  try{
+    const r=await api('backup',o);
+    if(!r.ok){msg('scanMsg','bad',r.error);return}
+    $('s3').classList.remove('hide');$('result').innerHTML='';
+    $('s3').scrollIntoView({behavior:'smooth'});
+  }catch(e){msg('scanMsg','bad',e.message)}
+};
+$('bCancel').onclick=()=>api('cancel',{});
+$('bVerify').onclick=async()=>{
+  const d=$('vdir').value.trim();if(!d)return;
+  $('s3').classList.remove('hide');$('result').innerHTML='';
+  const r=await api('verify',{dir:d});if(!r.ok)msg('result','bad',r.error);
+};
+function showResult(res){
+  if(!res){$('result').innerHTML='';return}
+  let h='';
+  if(res.error) h+='<div class="msg bad">'+esc(res.error)+'</div>';
+  else if(res.kind==='verify') h+='<div class="msg '+(res.ok?'ok':'bad')+'">'+(res.ok?'Verificación correcta.':'La verificación encontró problemas (ver el registro).')+'</div>';
+  else h+='<div class="msg '+(res.complete?'ok':'warn')+'">'+(res.complete?'Respaldo completo y verificado.':'Respaldo INCOMPLETO: revisá la tabla.')+'</div>';
+  if(res.items&&res.items.length){
+    h+='<table><tr><th>Archivo</th><th>Estado</th><th>Tamaño</th></tr>'+res.items.map(x=>'<tr><td>'+esc(x.file)+'</td><td>'+esc(x.status)+(x.note?' — '+esc(x.note):'')+'</td><td>'+(x.bytes?fb(x.bytes):'')+'</td></tr>').join('')+'</table>';
+  }
+  if(res.dir){h+='<div class="row" style="margin-top:8px"><span class="mut">'+esc(res.dir)+'</span><button class="sec" id="bOpen">Abrir carpeta</button></div>'}
+  $('result').innerHTML=h;
+  if($('bOpen'))$('bOpen').onclick=()=>api('open',{dir:res.dir});
+}
+async function poll(){
+  try{
+    const r=await api('status?since='+since);
+    if(r.log&&r.log.length){const l=$('log');l.textContent+=r.log.join('\n')+'\n';l.scrollTop=l.scrollHeight}
+    since=r.next;
+    const p=r.prog||{};
+    if(r.running){
+      $('s3').classList.remove('hide');
+      $('bCancel').disabled=r.kind!=='backup';
+      $('phase').textContent=(p.item_cnt?'['+p.item_idx+'/'+p.item_cnt+'] ':'')+(p.phase||'')+(p.item?' — '+p.item:'');
+      if(p.total>0){$('bar').max=p.total;$('bar').value=p.done;
+        $('speed').textContent=fb(p.done)+' de '+fb(p.total)+(p.speed?' · '+fb(p.speed)+'/s':'')+(p.eta?' · faltan ≈ '+Math.ceil(p.eta/60)+' min':'')}
+      else{$('bar').removeAttribute('value');$('speed').textContent=p.done?('Archivo temporal: '+fb(p.done)):''}
+    }else{
+      $('bCancel').disabled=true;
+      if(lastRunning){$('bar').max=100;$('bar').value=r.result&&r.result.ok?100:0;$('phase').textContent='Terminado';$('speed').textContent='';showResult(r.result)}
+    }
+    lastRunning=r.running;
+    $('bBackup').disabled=r.running||!r.connected;
+    $('connState').textContent=r.connected?('Conectado ('+r.version+')'):'';
+  }catch(e){}
+}
+loadPorts();setInterval(poll,1000);poll();
+</script>
+</body>
+</html>

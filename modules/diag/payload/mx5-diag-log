@@ -1,0 +1,75 @@
+#!/bin/sh
+# Registro continuo (solo lectura): 1 muestra por segundo durante DUR s (4 h por defecto) desde el arranque.
+# Salida: <disco HeadRush>\mx5_diag\log_boot.csv (anterior: log_prev.csv) y /data/Evil/mx5_log.csv
+# Columnas: up(s), memoria libre/cache/anon/mlocked/commit (kB), CPU% total y por nucleo, load1,
+#           frecuencia CPU (kHz), temperatura (mC), RSS y VSZ de Evil (kB), veces que el kernel aplico "RT throttling".
+DUR=${DUR:-14400}
+MNT=${MNT:-/data/Evil/usb_mnt}
+OUT=${OUT:-/tmp/mx5_log.csv}
+LOCAL=${LOCAL:-/data/Evil/mx5_log.csv}
+FREQ=/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq
+TEMP=/sys/class/thermal/thermal_zone0/temp
+
+rd() { V=""; [ -r "$1" ] && read -r V rest < "$1" 2>/dev/null; }
+
+getstat() {
+  while read -r l a b c d e f g h rest; do
+    case $l in
+      cpu|cpu0|cpu1|cpu2|cpu3)
+        eval "T_$l=$((a+b+c+d+e+f+g+h)); I_$l=$((d+e))" ;;
+    esac
+  done < /proc/stat
+}
+pct() {
+  eval "dt=\$((T_$1-PT_$1)); di=\$((I_$1-PI_$1))"
+  if [ "$dt" -gt 0 ]; then P=$((100*(dt-di)/dt)); else P=0; fi
+}
+flush() {
+  cp -f "$OUT" "$LOCAL" 2>/dev/null
+  if mountpoint -q "$MNT" 2>/dev/null; then
+    mkdir -p "$MNT/mx5_diag" 2>/dev/null
+    if [ -z "$MOVED" ]; then
+      [ -f "$MNT/mx5_diag/log_boot.csv" ] && mv -f "$MNT/mx5_diag/log_boot.csv" "$MNT/mx5_diag/log_prev.csv"
+      MOVED=1
+    fi
+    cp -f "$OUT" "$MNT/mx5_diag/log_boot.csv" 2>/dev/null
+    sync
+  fi
+}
+
+echo "up,memfree_kB,cached_kB,anon_kB,mlocked_kB,commit_kB,cpu_tot,cpu0,cpu1,cpu2,cpu3,load1,freq_kHz,temp_mC,evil_rss_kB,evil_vsz_kB,rt_throttle" > "$OUT"
+getstat
+for c in cpu cpu0 cpu1 cpu2 cpu3; do eval "PT_$c=\$T_$c; PI_$c=\$I_$c"; done
+i=0; RT=0; EPID=""; MOVED=""
+while [ $i -lt "$DUR" ]; do
+  sleep 1
+  i=$((i+1))
+  getstat
+  pct cpu;  C=$P
+  pct cpu0; C0=$P
+  pct cpu1; C1=$P
+  pct cpu2; C2=$P
+  pct cpu3; C3=$P
+  for c in cpu cpu0 cpu1 cpu2 cpu3; do eval "PT_$c=\$T_$c; PI_$c=\$I_$c"; done
+  MF=0; CA=0; AN=0; ML=0; CM=0
+  while read -r k v u; do
+    case $k in
+      MemFree:) MF=$v;; Cached:) CA=$v;; AnonPages:) AN=$v;; Mlocked:) ML=$v;; Committed_AS:) CM=$v;;
+    esac
+  done < /proc/meminfo
+  rd /proc/uptime; UP=$V
+  rd /proc/loadavg; LD=$V
+  rd $FREQ; FR=$V
+  rd $TEMP; TP=$V
+  if [ -z "$EPID" ] || [ ! -d "/proc/$EPID" ]; then EPID=$(pidof Evil 2>/dev/null | cut -d' ' -f1); fi
+  ER=0; EV=0
+  if [ -n "$EPID" ] && [ -r "/proc/$EPID/statm" ]; then
+    read -r sz rs rest < "/proc/$EPID/statm" 2>/dev/null
+    EV=$((sz*4)); ER=$((rs*4))
+  fi
+  if [ $((i%10)) -eq 0 ]; then RT=$(dmesg 2>/dev/null | grep -c "RT throttling"); fi
+  echo "$UP,$MF,$CA,$AN,$ML,$CM,$C,$C0,$C1,$C2,$C3,$LD,$FR,$TP,$ER,$EV,$RT" >> "$OUT"
+  [ $((i%20)) -eq 0 ] && flush
+done
+flush
+exit 0

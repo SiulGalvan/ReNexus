@@ -1,0 +1,57 @@
+#!/bin/sh
+# Diagnostico de solo lectura. Escribe un informe en el disco USB (visible desde Windows):
+#   <disco HeadRush>/mx5_diag/diag_boot.txt   (y diag_prev.txt = arranque anterior)
+# y una copia en /data/Evil/mx5_diag.txt. No modifica nada mas.
+MNT=/data/Evil/usb_mnt
+LOCAL=/data/Evil/mx5_diag.txt
+TMP=/tmp/mx5_diag.txt
+
+snap() {
+  echo "=================== $1  $(date)  uptime=$(cut -d' ' -f1 /proc/uptime)s"
+  echo "--- meminfo";   cat /proc/meminfo 2>&1
+  echo "--- free -m";   free -m 2>&1
+  echo "--- loadavg";   cat /proc/loadavg 2>&1
+  echo "--- cmdline";   cat /proc/cmdline 2>&1
+  echo "--- uname";     uname -a 2>&1
+  echo "--- dt model";  tr '\0' '\n' < /proc/device-tree/model 2>&1
+  echo "--- dt memory"; od -A x -t x1 /proc/device-tree/memory@0/reg 2>&1
+  echo "--- top (por memoria)"; top -b -n1 2>&1 | head -25
+  echo "--- df";        df -h 2>&1
+  echo "--- mounts";    grep -E "data|usb_mnt|overlay|media" /proc/mounts 2>&1
+  echo "--- evil";      systemctl is-active evil 2>&1
+  echo "--- units fallidas"; systemctl --failed --no-pager 2>&1 | head -20
+  echo "--- audio (/proc/asound/cards)"; cat /proc/asound/cards 2>&1
+  echo "--- /dev/snd";  ls /dev/snd 2>&1
+  echo "--- usb gadget"; ls /sys/kernel/config/usb_gadget 2>&1; cat /sys/class/udc/*/state 2>&1
+  echo "--- temperatura"; cat /sys/class/thermal/thermal_zone*/temp 2>&1
+  echo "--- cpufreq";   cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq 2>&1
+  echo "--- lsmod";     lsmod 2>&1 | head -40
+}
+
+{
+  snap "temprano"
+} > "$TMP" 2>&1
+
+# espera (max 300 s) a que el disco USB este montado; si el equipo lo expone al PC, no se escribe en el
+i=0
+while [ $i -lt 60 ]; do
+  mountpoint -q "$MNT" 2>/dev/null && break
+  sleep 5; i=$((i+1))
+done
+sleep 60
+{
+  snap "con Evil cargado (+60 s tras montar usb_mnt)"
+  echo "=================== dmesg (ultimas 400 lineas)"
+  dmesg 2>&1 | tail -400
+  echo "=================== journal (warning+, ultimas 200)"
+  journalctl -b -p warning --no-pager 2>&1 | tail -200
+} >> "$TMP" 2>&1
+
+cp -f "$TMP" "$LOCAL" 2>/dev/null
+if mountpoint -q "$MNT" 2>/dev/null; then
+  mkdir -p "$MNT/mx5_diag" 2>/dev/null
+  [ -f "$MNT/mx5_diag/diag_boot.txt" ] && mv -f "$MNT/mx5_diag/diag_boot.txt" "$MNT/mx5_diag/diag_prev.txt"
+  cp -f "$TMP" "$MNT/mx5_diag/diag_boot.txt" 2>/dev/null
+  sync
+fi
+exit 0

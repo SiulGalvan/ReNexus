@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.img
+*.img.*
+*.exe
+*.xz
+*.pub.local
+build*/
+_trabajo/

@@ -1,0 +1,3 @@
+# Renexus fija la versión de NexusCore que necesita
+nexuscore >=0.2,<0.3
+api=1

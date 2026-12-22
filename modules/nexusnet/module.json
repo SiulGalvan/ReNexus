@@ -1,0 +1,15 @@
+{
+  "id": "nexusnet", "version": "0.8.1", "api": 1, "order": 20, "owner": "renexus",
+  "descripcion": "Red USB de la MX5 (RNDIS/ECM/NCM/auto), IP 192.168.7.1 y 192.168.137.2, DHCP opcional, log persistente. Se engancha a los scripts USB de Evil.",
+  "toca": [
+    {"tipo": "file", "ruta": "/usr/Evil/Scripts/mx5net-usb.sh"},
+    {"tipo": "file", "ruta": "/usr/Evil/Scripts/mx5net-dhcp.script"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/mx5net.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/multi-user.target.wants/mx5net.service"},
+    {"tipo": "file", "ruta": "/etc/NetworkManager/conf.d/90-mx5-usbnet.conf"},
+    {"tipo": "insert", "ruta": "/usr/Evil/Scripts/usb-otg-audio-start.sh", "ancla": "modprobe configfs &&\n"},
+    {"tipo": "insert", "ruta": "/usr/Evil/Scripts/usb-otg-audio-stop.sh", "ancla": "<EOF>"},
+    {"tipo": "insert", "ruta": "/usr/Evil/Scripts/setup-mass-storage.sh", "ancla": ". /usr/Evil/Scripts/def_vars\n\n"},
+    {"tipo": "insert", "ruta": "/usr/Evil/Scripts/remove-mass-storage.sh", "ancla": "<EOF>"}
+  ]
+}

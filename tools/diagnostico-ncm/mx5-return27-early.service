@@ -1,0 +1,16 @@
+[Unit]
+Description=Volver a 2.7: apartar overlays de /etc y /var de la 5.x
+DefaultDependencies=no
+RequiresMountsFor=/media/az01-internal
+After=media-az01\x2dinternal.mount
+Before=overlayfs-setup.service etc.mount var.mount local-fs.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/Evil/Scripts/mx5-return27-early.sh
+TimeoutSec=60
+SuccessExitStatus=0 1 2 3 4 5 6 7 8 9 10
+
+[Install]
+WantedBy=local-fs.target

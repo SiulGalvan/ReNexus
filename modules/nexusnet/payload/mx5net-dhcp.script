@@ -1,0 +1,14 @@
+#!/bin/sh
+# mx5net-dhcp.script (MX5 B rev.4): lo llama udhcpc. Suma la IP del DHCP sin quitar 192.168.7.1.
+case "$1" in
+  bound|renew)
+    [ -n "$ip" ] && ip addr replace "$ip/${mask:-24}" dev "$interface" 2>/dev/null
+    for r in $router; do ip route replace default via "$r" dev "$interface" metric 100 2>/dev/null; break; done
+    if [ -n "$dns" ] && command -v resolvectl >/dev/null 2>&1; then
+      resolvectl dns "$interface" $dns >/dev/null 2>&1
+      resolvectl domain "$interface" '~.' >/dev/null 2>&1
+    fi
+    logger -t mx5net "dhcp $1: $ip/${mask:-24} gw $router dns $dns"
+    ;;
+esac
+exit 0

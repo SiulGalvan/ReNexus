@@ -1,0 +1,20 @@
+{
+  "id": "diag", "version": "0.8.1", "api": 1, "order": 30, "owner": "renexus",
+  "descripcion": "Diagnóstico de solo lectura (mx5-diag, mx5-diag-ext, mx5-diag-log), copia de seguridad de evil.db al arrancar y sqlite3 (binario ARM estático que aporta el usuario, ver entradas).",
+  "entradas": [{"nombre": "sqlite3", "sha1": "de835699d712c564a69c135e7cbeefa132c5db2d", "descripcion": "sqlite3 ARM estático (compilado del código de dominio público de SQLite; sale del repo MX-Edit del usuario)"}],
+  "toca": [
+    {"tipo": "file", "ruta": "/usr/bin/sqlite3"},
+    {"tipo": "file", "ruta": "/usr/sbin/mx5-backup-evildb"},
+    {"tipo": "file", "ruta": "/usr/sbin/mx5-diag-dump"},
+    {"tipo": "file", "ruta": "/usr/sbin/mx5-diag-ext"},
+    {"tipo": "file", "ruta": "/usr/sbin/mx5-diag-log"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/mx5-backup-evildb.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/mx5-diag-ext.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/mx5-diag-log.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/mx5-diag.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/multi-user.target.wants/mx5-backup-evildb.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/multi-user.target.wants/mx5-diag-ext.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/multi-user.target.wants/mx5-diag-log.service"},
+    {"tipo": "file", "ruta": "/usr/lib/systemd/system/multi-user.target.wants/mx5-diag.service"}
+  ]
+}

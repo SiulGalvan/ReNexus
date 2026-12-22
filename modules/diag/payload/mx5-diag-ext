@@ -1,0 +1,169 @@
+#!/bin/sh
+# Diagnostico EXPANDIDO (solo lectura, prioridad minima). Complementa a mx5-diag-log.
+# Archivos en <disco HeadRush>\mx5_diag\ext_boot\ (la corrida anterior queda en ext_prev\) y copia en /data/Evil/mx5_ext/
+#   ext_threads.csv  cada 5 s: los 12 hilos que mas CPU usaron (tid, nombre, %CPU de un nucleo, nucleo, politica, prio RT, nice)
+#   ext_sys.csv      cada 5 s: hora (epoch), frecuencia, temperaturas, PSI cpu/mem, cambios de contexto, IRQ, USB/red, xruns de audio, vmstat
+#   ext_irq.csv      cada 5 s: las 8 IRQ con mas disparos y su reparto por nucleo
+#   ext_mem.csv      cada 30 s: los 12 procesos con mas RSS (anon/archivo/shmem/swap)
+#   sys_info.txt     a los 30 s y a los 10 min: gobernador, OPP, politicas RT, servicios, red, USB, audio
+#   dmesg.txt / journal_warn.txt  cada 5 min
+DUR=${DUR:-14400}
+MNT=${MNT:-/data/Evil/usb_mnt}
+W=${W:-/tmp/mx5ext}
+LOCALD=${LOCALD:-/data/Evil/mx5_ext}
+IV=5
+mkdir -p "$W"
+FREQ=/sys/devices/system/cpu/cpu0/cpufreq
+
+flush() {
+  mkdir -p "$LOCALD" 2>/dev/null
+  cp -f "$W"/* "$LOCALD"/ 2>/dev/null
+  if mountpoint -q "$MNT" 2>/dev/null; then
+    D=$MNT/mx5_diag
+    mkdir -p "$D" 2>/dev/null
+    if [ -z "$MOVED" ]; then
+      rm -rf "$D/ext_prev" 2>/dev/null
+      [ -d "$D/ext_boot" ] && mv -f "$D/ext_boot" "$D/ext_prev"
+      MOVED=1
+    fi
+    mkdir -p "$D/ext_boot" 2>/dev/null
+    cp -f "$W"/* "$D/ext_boot"/ 2>/dev/null
+    sync
+  fi
+}
+
+info() {
+  {
+    echo "== fecha"; date; cat /proc/uptime
+    echo "== kernel"; uname -a; cat /proc/cmdline
+    echo "== cpufreq"
+    for f in scaling_governor scaling_available_governors scaling_min_freq scaling_max_freq cpuinfo_min_freq cpuinfo_max_freq scaling_available_frequencies scaling_driver; do
+      printf '%s: ' $f; cat $FREQ/$f 2>/dev/null || echo n/d
+    done
+    echo "== nucleos online"; cat /sys/devices/system/cpu/online
+    echo "== sched RT"; for f in sched_rt_period_us sched_rt_runtime_us; do printf '%s: ' $f; cat /proc/sys/kernel/$f; done
+    echo "== sysctl vm"; for f in swappiness min_free_kbytes overcommit_memory panic_on_oom vfs_cache_pressure; do printf '%s: ' $f; cat /proc/sys/vm/$f 2>/dev/null; done
+    echo "== meminfo"; cat /proc/meminfo
+    echo "== hilos RT/IRQ (tid policy prio core comm)"
+    for t in /proc/[0-9]*/task/[0-9]*; do
+      s=$(cat $t/stat 2>/dev/null) || continue
+      echo "${t##*/} $(echo "$s" | sed 's/^[0-9]* (\(.*\)) \(.*\)$/\1|\2/' | awk -F'|' '{split($2,f," "); print "pol="f[39]" rt="f[38]" nice="f[17]" cpu="f[37]" "$1}')"
+    done | awk '/pol=[1-9]/ || /irq\// {print}'
+    echo "== afinidad IRQ"; for q in /proc/irq/[0-9]*; do [ -r $q/smp_affinity_list ] && echo "$(basename $q): $(cat $q/smp_affinity_list) $(ls $q | grep -v -e smp -e node -e spurious -e affinity | tr '\n' ' ')"; done
+    echo "== procesos (pid ppid comm rss kB)"
+    for p in /proc/[0-9]*; do awk '/^Name:/{n=$2}/^Pid:/{p=$2}/^PPid:/{pp=$2}/^VmRSS:/{r=$2}END{print p,pp,n,r+0}' $p/status 2>/dev/null; done
+    echo "== servicios activos"; systemctl list-units --type=service --state=running --no-pager 2>/dev/null
+    echo "== servicios fallidos"; systemctl --failed --no-pager 2>/dev/null
+    echo "== red"; ip addr 2>/dev/null; ip route 2>/dev/null; netstat -ltn 2>/dev/null
+    echo "== USB gadget"
+    for g in /sys/kernel/config/usb_gadget/*; do
+      [ -d "$g" ] || continue
+      echo "gadget $(basename $g): UDC=$(cat $g/UDC 2>/dev/null) vid=$(cat $g/idVendor) pid=$(cat $g/idProduct)"
+      ls $g/configs/*/ 2>/dev/null | tr '\n' ' '; echo
+    done
+    echo "UDC state: $(cat /sys/class/udc/ff580000.usb/state 2>/dev/null)"
+    echo "== USB host"; cat /sys/kernel/debug/usb/devices 2>/dev/null | head -60; lsusb 2>/dev/null
+    echo "== audio"; cat /proc/asound/cards 2>/dev/null; cat /proc/asound/seq/clients 2>/dev/null
+    echo "== mounts"; cat /proc/mounts
+    echo "== df"; df -k 2>/dev/null
+    echo "== termico"; for z in /sys/class/thermal/thermal_zone*; do echo "$(basename $z) $(cat $z/type 2>/dev/null) $(cat $z/temp 2>/dev/null)"; done
+  } > "$W/sys_info.txt" 2>&1
+}
+
+echo "up,epoch,freq_kHz,gov,temps_mC,psi_cpu_some_avg10,psi_mem_some_avg10,psi_mem_full_avg10,ctxt_d,intr_d,procs_running,usb0_state,usb0_rx_B,usb0_tx_B,udc_state,xruns,pgmajfault_d,pswpin_d,pswpout_d,oom_kill" > "$W/ext_sys.csv"
+echo "up,rank,tid,comm,cpu_pct_of_one_core,core,policy,rt_prio,nice" > "$W/ext_threads.csv"
+echo "up,rank,irq,name,total_d,cpu0_d,cpu1_d,cpu2_d,cpu3_d" > "$W/ext_irq.csv"
+echo "up,rank,pid,name,rss_kB,anon_kB,shmem_kB,swap_kB" > "$W/ext_mem.csv"
+
+TP=/tmp/.mx5ext_thr; IP=/tmp/.mx5ext_irq; : > $TP; : > $IP
+CT0=0; IN0=0; PF0=0; PI0=0; PO0=0
+i=0; MOVED=""
+while [ "$i" -lt "$DUR" ]; do
+  sleep $IV
+  i=$((i+IV))
+  read -r UP rest < /proc/uptime
+  EP=$(date +%s)
+
+  # --- hilos
+  cat /proc/[0-9]*/task/[0-9]*/stat 2>/dev/null | awk -v up="$UP" -v prevf="$TP" -v out="$TP.new" '
+    BEGIN { pu = 0
+      if ((getline line < prevf) > 0) { pu = line + 0; while ((getline line < prevf) > 0) { split(line, a, " "); pv[a[1]] = a[2] } } }
+    { i = index($0, "("); s = $0; j = 0
+      while ((k = index(substr(s, j + 1), ")")) > 0) j += k
+      tid = substr($0, 1, i - 2); comm = substr(s, i + 1, j - i - 1)
+      n = split(substr(s, j + 2), f, " ")
+      t = f[12] + f[13]; cur[tid] = t
+      nm[tid] = comm; co[tid] = f[37]; po[tid] = f[39]; rp[tid] = f[38]; ni[tid] = f[17] }
+    END {
+      print up > out
+      for (t in cur) print t, cur[t] > out
+      dt = up - pu
+      if (pu > 0 && dt > 0) {
+        for (t in cur) d[t] = (t in pv) ? cur[t] - pv[t] : 0
+        for (r = 1; r <= 12; r++) { best = ""; bv = 0
+          for (t in d) if (d[t] > bv) { bv = d[t]; best = t }
+          if (best == "") break
+          printf "%s,%d,%s,%s,%.1f,%s,%s,%s,%s\n", up, r, best, nm[best], bv / dt, co[best], po[best], rp[best], ni[best]
+          delete d[best] } } }' >> "$W/ext_threads.csv" 2>/dev/null
+  mv -f "$TP.new" "$TP" 2>/dev/null
+
+  # --- IRQ
+  awk -v up="$UP" -v prevf="$IP" -v out="$IP.new" '
+    BEGIN { while ((getline line < prevf) > 0) { split(line, a, " "); for (c = 1; c <= 4; c++) pv[a[1], c] = a[c + 1]; havep = 1 } }
+    /^ *[0-9]+:/ { id = $1; sub(":", "", id)
+      for (c = 1; c <= 4; c++) v[id, c] = $(c + 1) + 0
+      nmv = ""; for (k = 6; k <= NF; k++) nmv = nmv (k > 6 ? " " : "") $k
+      gsub(",", ";", nmv); name[id] = nmv; ids[id] = 1
+      print id, v[id, 1], v[id, 2], v[id, 3], v[id, 4] > out }
+    END { if (havep) {
+        for (id in ids) { dd = 0; for (c = 1; c <= 4; c++) { x[id, c] = v[id, c] - pv[id, c]; dd += x[id, c] } tot[id] = dd }
+        for (r = 1; r <= 8; r++) { best = ""; bv = 0
+          for (id in tot) if (tot[id] > bv) { bv = tot[id]; best = id }
+          if (best == "") break
+          printf "%s,%d,%s,%s,%d,%d,%d,%d,%d\n", up, r, best, name[best], bv, x[best, 1], x[best, 2], x[best, 3], x[best, 4]
+          delete tot[best] } } }' /proc/interrupts >> "$W/ext_irq.csv" 2>/dev/null
+  mv -f "$IP.new" "$IP" 2>/dev/null
+
+  # --- sistema
+  rd() { V=""; [ -r "$1" ] && read -r V rest < "$1" 2>/dev/null; }
+  rd $FREQ/scaling_cur_freq; FR=$V
+  rd $FREQ/scaling_governor; GV=$V
+  TT=""; for z in /sys/class/thermal/thermal_zone*/temp; do rd $z; TT="$TT${TT:+;}$V"; done
+  PC=""; PM=""; PF=""
+  [ -r /proc/pressure/cpu ] && PC=$(sed -n 's/^some .*avg10=\([0-9.]*\).*/\1/p' /proc/pressure/cpu)
+  [ -r /proc/pressure/memory ] && { PM=$(sed -n 's/^some .*avg10=\([0-9.]*\).*/\1/p' /proc/pressure/memory); PF=$(sed -n 's/^full .*avg10=\([0-9.]*\).*/\1/p' /proc/pressure/memory); }
+  CT=0; IN=0; PR=0
+  while read -r k v rest; do case $k in ctxt) CT=$v;; intr) IN=$v;; procs_running) PR=$v;; esac; done < /proc/stat
+  PFm=0; PIn=0; POu=0; OK=0
+  while read -r k v; do case $k in pgmajfault) PFm=$v;; pswpin) PIn=$v;; pswpout) POu=$v;; oom_kill) OK=$v;; esac; done < /proc/vmstat
+  rd /sys/class/net/usb0/operstate; US=${V:-none}
+  rd /sys/class/net/usb0/statistics/rx_bytes; URX=${V:-0}
+  rd /sys/class/net/usb0/statistics/tx_bytes; UTX=${V:-0}
+  rd /sys/class/udc/ff580000.usb/state; UD=${V:-n/d}
+  XR=0; for f in /proc/asound/card*/pcm*/sub*/xrun_counter; do [ -r "$f" ] && { read -r x rest < "$f"; XR=$((XR+x)); }; done 2>/dev/null
+  echo "$UP,$EP,$FR,$GV,$TT,$PC,$PM,$PF,$((CT-CT0)),$((IN-IN0)),$PR,$US,$URX,$UTX,$UD,$XR,$((PFm-PF0)),$((PIn-PI0)),$((POu-PO0)),$OK" >> "$W/ext_sys.csv"
+  CT0=$CT; IN0=$IN; PF0=$PFm; PI0=$PIn; PO0=$POu
+
+  # --- memoria por proceso (cada 30 s)
+  if [ $((i%30)) -eq 0 ]; then
+    for p in /proc/[0-9]*; do cat $p/status 2>/dev/null | awk -v pid="${p##*/}" '/^Name:/{n=$2}/^VmRSS:/{r=$2}/^RssAnon:/{a=$2}/^RssShmem:/{s=$2}/^VmSwap:/{w=$2}END{if(r+0>0)print pid","n","r","a+0","s+0","w+0}'; done | awk -F, -v up="$UP" '
+      {pid[NR]=$1; nm[NR]=$2; r[NR]=$3; a[NR]=$4; s[NR]=$5; w[NR]=$6; n=NR}
+      END { for (k = 1; k <= 12; k++) { b = 0; bv = -1
+          for (m = 1; m <= n; m++) if (r[m] > bv) { bv = r[m]; b = m }
+          if (b == 0) break
+          printf "%s,%d,%s,%s,%s,%s,%s,%s\n", up, k, pid[b], nm[b], r[b], a[b], s[b], w[b]
+          r[b] = -2 } }' >> "$W/ext_mem.csv" 2>/dev/null
+  fi
+
+  [ "$i" -eq 30 ] && { info; cp -f "$W/sys_info.txt" "$W/sys_info_t30s.txt"; }
+  [ "$i" -eq 600 ] && { info; cp -f "$W/sys_info.txt" "$W/sys_info_t600s.txt"; }
+  if [ $((i%300)) -eq 0 ]; then
+    dmesg > "$W/dmesg.txt" 2>/dev/null
+    journalctl -b -p warning --no-pager 2>/dev/null | tail -400 > "$W/journal_warn.txt"
+  fi
+  [ $((i%30)) -eq 0 ] && flush
+done
+dmesg > "$W/dmesg.txt" 2>/dev/null
+journalctl -b -p warning --no-pager 2>/dev/null | tail -400 > "$W/journal_warn.txt"
+flush
+exit 0
