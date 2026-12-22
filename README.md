@@ -190,7 +190,7 @@ python -m hrrescue console --reboot-loader
 
 **Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
 
-## Troubleshooting
+## Troubleshooting NexusNET
 Some general problems during testing caused by the OS have already been reported and successfully fixed, if you have problems related to using nexusnet, check the `docs/Common fixes.md` 
 
 ## Legal and safety notice
