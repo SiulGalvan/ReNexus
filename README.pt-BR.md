@@ -2,11 +2,11 @@
   <img src="assets/LockScreenLogo.png" alt="Project Renexus" width="740">
 </p>
 
-# Renexus 0.3.0 — Gerador de pacotes personalizados para dispositivos HeadRush anteriores
+# Renexus 1.0.0 — Gerador de pacotes personalizados para dispositivos HeadRush anteriores
 
 [English](README.md) | **Português** | [Español](README.es.md)
 
-**Renexus 0.3.0** gera um pacote de atualização personalizado para **dispositivos HeadRush de gerações anteriores**, utilizando o rootfs do **Flex Prime 5.2.0**, o contêiner **MX5 2.7** e o **NexusCore** (versão fixada em `nexuscore.lock`).
+**Renexus 1.0.0** gera um pacote de atualização personalizado para **dispositivos HeadRush de gerações anteriores**, utilizando o rootfs do **Flex Prime 5.2.0**, o contêiner **MX5 2.7** e o **NexusCore** (versão fixada em `nexuscore.lock`).
 
 > **Aviso:** Projeto não oficial. Firmware modificado pode inutilizar o equipamento. Leia `docs/ESTADO.md` e `docs/VOLVER_A_2.7.md`, faça backup e conheça as opções de recuperação do seu modelo antes de instalar. Nenhum firmware proprietário é distribuído.
 
@@ -189,6 +189,9 @@ python -m hrrescue console --reboot-loader
 ## Estado e limitações
 
 **Aviso:** Projeto não oficial. Firmware modificado pode inutilizar o equipamento. Leia `docs/ESTADO.md` e `docs/VOLVER_A_2.7.md`, faça backup e conheça as opções de recuperação do seu modelo antes de instalar. Nenhum firmware proprietário é distribuído.
+
+## Troubleshooting
+Alguns problemas gerais durante os testes causados pelo OS já foram relatados e corrigidos com sucesso, se você tiver problemas relacionados ao uso do nexusnet, verifique o `docs/Common Fixes.md`
 
 ## Aviso legal e de segurança
 
