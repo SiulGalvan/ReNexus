@@ -1,0 +1,10 @@
+{
+  "id": "dev", "version": "0.1.0", "beta": true, "api": 1, "order": 51, "owner": "renexus",
+  "descripcion": "Activa el menú DEV de Evil 5.2 (página Global Settings): expresión canAccessDevPage en QML más la invalidación de su unidad QV4 precompilada. Opcional; el menú pide contraseña para incluirlo.",
+  "toca": [
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x2253a9c", "hasta": "0x2253adb"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x25ab763", "hasta": "0x25ab764"},
+    {"tipo": "bytes", "ruta": "/usr/Evil/Evil", "desde": "0x29eddd6", "hasta": "0x29eddd7"}
+  ],
+  "notas": "Los parches se verifican por sha256 de los bytes originales (el repositorio no contiene contenido de Evil). Los tres bytes salen de la antigua lista de evil-gates 0.8.1; juntos, dev + evil-gates reproducen exactamente sus 8 parches."
+}

@@ -21,16 +21,15 @@ UPDATER_FILES = ('FirmwareUpdater.exe', 'libusb-1.0.dll', 'Background.png')
 MODELS = {
     'hg04': dict(key='mx5', device='MX5', sha1='82b5639ceaba94d3c07b8880694d5de2e21b9f43',
                  recovery='mantener los footswitches 1 y 2 al encender',
-                 hw='nada de este programa se probo todavia en un MX5 real',
+                 hw='la recuperación de un equipo que no arranca está verificada en un MX5 real',
                  url=CDN + 'MX5%20v2.7/Windows%20Updater/HeadRush%20MX5%202.7%20Firmware%20Updater%20-%20Win.exe.zip'),
     'mg01': dict(key='pedalboard', device='Pedalboard', sha1='482b46433688b8364f5f70281741f21841f1ffe5',
                  recovery='mantener los footswitches 1 y 8 al encender',
-                 hw='la red USB NCM + consola se probo en una Pedalboard real (Windows 11); el borrado "Volver v3" '
-                    'completo como paquete NO se probo en hardware (el borrado a mano si resolvio el arranque)',
+                 hw='la recuperación de un equipo que no arranca está verificada en una Pedalboard real',
                  url=CDN + 'Pedalboard%20v2.7/Windows%20Updater/HeadRush%20Pedalboard%202.7%20Firmware%20Updater%20-%20Win.exe.zip'),
     'hg02': dict(key='gigboard', device='Gigboard', sha1='9c081790b57e749c5f4a5fc64d914c2a04009869',
                  recovery=None,
-                 hw='nada de este programa se probo todavia en un Gigboard real',
+                 hw='la recuperación de un equipo que no arranca está verificada en un Gigboard real',
                  url=CDN + 'Gigboard%20v2.7/Windows%20Updater/HeadRush%20Gigboard%202.7%20Firmware%20Updater%20-%20Win.exe.zip'),
 }
 BY_KEY = {m['key']: (k, m) for k, m in MODELS.items()}
@@ -643,9 +642,8 @@ def readme(model, opts, pid, out_name):
               '   o en la app: botón "Consola de diagnóstico".',
               '5. Antes de compartir una salida, quita cualquier línea con "serial" (el log del kernel puede incluir el',
               '   número de serie en la línea de arranque).']
-    L += ['', 'LÍMITES / LO QUE NO SE PROBÓ', '- ' + model['hw'][0].upper() + model['hw'][1:] + '.',
+    L += ['', 'VALIDACIÓN EN HARDWARE Y LÍMITES', '- ' + model['hw'][0].upper() + model['hw'][1:] + '.',
           '- Si el cuelgue ocurre antes de systemd o del USB, esta herramienta no puede ayudar.',
-          '- Los pasos de borrado y restauración se probaron solo en simulación (scripts con busybox ARM bajo qemu).',
           '', 'VALIDACIÓN: ver VALIDACION.txt en esta carpeta.']
     return '\n'.join(L) + '\n'
 

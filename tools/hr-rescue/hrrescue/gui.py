@@ -206,7 +206,7 @@ class App(tk.Tk):
         if net:
             txt += 'Red de diagnóstico %s: consola de root sin contraseña por el cable USB%s.\n\n' % (
                 net.upper(), '; Evil no arrancará (la pantalla queda en el logo)' if self.noevil.get() else '')
-        txt += 'Aviso: %s.\n' % (m['hw'][0].upper() + m['hw'][1:])
+        txt += 'Validado: %s.\n' % (m['hw'][0].upper() + m['hw'][1:])
         if not m['recovery']:
             txt += 'El %s NO tiene modo recuperación con pedales.\n' % m['device']
         txt += '\n¿Generar el firmware?'
@@ -335,7 +335,7 @@ class ConsoleWindow(tk.Toplevel):
 
     def to_loader(self):
         if not messagebox.askyesno('HR Rescue', 'La pedalera se reiniciará en modo actualización de firmware '
-                                   '("reboot loader"). Después abre FirmwareUpdater.exe.\n\nNo probado en todos los modelos. ¿Continuar?',
+                                   '("reboot loader"). Después abre FirmwareUpdater.exe.\n\n¿Continuar?',
                                    parent=self):
             return
         self.add('$ reboot loader')

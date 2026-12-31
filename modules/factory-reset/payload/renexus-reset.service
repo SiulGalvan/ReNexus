@@ -1,0 +1,15 @@
+[Unit]
+Description=Renexus: factory reset of the data partition (once per package)
+DefaultDependencies=no
+RequiresMountsFor=/data
+After=data.mount
+Before=overlayfs-setup.service etc.mount var.mount local-fs.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/renexus-reset
+TimeoutSec=300
+
+[Install]
+WantedBy=local-fs.target

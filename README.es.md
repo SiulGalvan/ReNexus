@@ -17,7 +17,7 @@ _Instala el firmware 5.2 en tus dispositivos HR legacy_
 
 **Renexus 1.0.2** construye un paquete de actualización personalizado para **dispositivos HeadRush de generaciones anteriores**, utilizando el rootfs de **Flex Prime 5.2.0**, el contenedor **MX5 2.7** y **NexusCore** (versión fijada en `nexuscore.lock`).
 
-> **[☕Donaciones](https://ko-fi.com/siuleg).** ReNexus siempre sera un proyecto abierto en mejora continua para incluir nuevas funciones mediante el sistema de Modulos, si deseas ayudar a expandir este sistema, considera donar para poder continuar con el desarrollo.
+> **[☕Donaciones](https://buymeacoffee.com/johnstarcz).** ReNexus siempre sera un proyecto abierto en mejora continua para incluir nuevas funciones mediante el sistema de Modulos, si deseas ayudar a expandir este sistema, considera donar para poder continuar con el desarrollo.
 
 > **Warning.** Unofficial firmware, not affiliated with HeadRush/inMusic. Flashing modified firmware is at your own risk and may void your warranty. To go back to stock, flash a 2.7 updater generated with HR recovery.
 

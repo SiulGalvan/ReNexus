@@ -1,0 +1,13 @@
+[Unit]
+Description=Nexus time (beta): reintenta NTP cuando hay red y se retira al validar la hora
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/nexus-time daemon
+Nice=10
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

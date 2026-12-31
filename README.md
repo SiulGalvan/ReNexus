@@ -1,208 +1,144 @@
-<p align="center">
-  <img src="assets/LockScreenLogo.png" alt="Project Renexus" width="740">
-</p>
+# Renexus 1.0.2 — Custom package builder for HeadRush devices
+*Install firmware 5.2 on your legacy HeadRush devices.*
 
-# Renexus 1.0.0 — Custom package builder for HeadRush legacy
+<p align="center"><img src="assets/LockScreenLogo.png" alt="Project Renexus" width="740"></p>
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-orange.svg)](LICENSE)
+[![Models ready: MX5](https://img.shields.io/badge/MODELS%20READY-MX5-green)](#)
+[![Models beta: Pedalboard and Gigboard](https://img.shields.io/badge/MODELS%20ON%20BETA-Pedalboard%20%26%20Gigboard-red)](#)
+[![Release: v1.0.3](https://img.shields.io/badge/Version-1.0.3%20DocMAC%20Update-blue)](#)
 
 **English** | [Português](README.pt-BR.md) | [Español](README.es.md)
 
-**Renexus 1.0.0** builds a custom update package for **HeadRush legacy** using the **Flex Prime 5.2.0** rootfs, the **MX5 2.7** container and **NexusCore** (version pinned by `nexuscore.lock`).
+**Renexus 1.0.2** builds a custom update package for **legacy HeadRush devices** using the **Flex Prime 5.2.0** rootfs, the **MX5 2.7** container and **NexusCore** (version pinned by `nexuscore.lock`).
 
-> **Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
+> **[☕ Donations](https://buymeacoffee.com/johnstarcz).** ReNexus will remain an open project, continually improved with new features through its module system. If you would like to help expand it, consider donating to support ongoing development.
 
-## Generated output
+> **Warning.** Unofficial firmware, not affiliated with HeadRush/inMusic. Flashing modified firmware is at your own risk and may void your warranty. To return to stock, flash a 2.7 updater generated with HR Recovery.
 
-Output includes `FirmwareUpdater/` containing `Update.img`, `Config.json` and `Background.png`, plus `construccion.json` (operations and hashes). If MX5 input is a Windows `.exe`/`.zip` updater, it may also include `FirmwareUpdater.exe` and `libusb-1.0.dll`; those files may be absent when only a standalone `Update.img` is supplied.
+---
 
-```text
-FirmwareUpdater/
-  FirmwareUpdater.exe    (when supplied by the official Windows MX5 updater)
-  libusb-1.0.dll         (when supplied by the official Windows MX5 updater)
-  Update.img
-  Config.json
-  Background.png
-construccion.json
-```
+### How to download the project (Releases)
 
-## Required downloads
+To install the mod, download ReNexus Menu and use it to generate the update package.
 
-- **Flex Prime 5.2.0** updater or image.
-- **MX5 2.7** updater or image (Windows `.exe`/`.zip` preferred).
-- User-supplied **static ARM sqlite3** binary for the `diag` module.
+| File | Description | Direct download |
+|---|---|---|
+| **ReNexus Menu** | Windows version | Not specified |
+| **ReNexus Menu** | macOS version | Not specified |
+| **HR Rescue** | Recovery tool for restoring factory state after a failure or returning to 2.7 after installing ReNexus | [Download](https://github.com/SiulGalvan/Headrush-Forge-Patcher/releases/download/v1.0/MX_FORGE_PATCHER_V1.exe) |
 
-Get the official updaters or select them in the menu. The GUI can download them automatically.
+## Installation
 
-## Repository layout
+1. Download ReNexus Menu for Windows or Mac.
+2. Run ReNexus Menu and select **Generate Package**.
+3. Wait for the update package to be built, normally 4–5 minutes depending on the computer.
+4. Select **Open Output Folder**.
+5. Run `FirmwareUpdater` (it should show a background bearing the project name).
+6. Connect the HeadRush device in firmware update mode.
+7. Install the update.
+8. Done! The first boot may take up to 3 minutes while new system files are created.
 
-| Path | Role |
+Output includes `FirmwareUpdater/` with `Update.img`, `Config.json` and `Background.png`, plus `construccion.json` (operations and hashes).
+
+## Disclaimer
+
+By using this modification, you accept full responsibility. The developer is not responsible for potential damage, including permanent damage, resulting from installation or use.
+
+## Repository structure
+
+| Path | Purpose |
 |---|---|
 | `renexus/` | CLI: `python -m renexus` |
 | `renexus_menu/`, `run_renexus_menu.py`, `build_menu_exe.bat` | GUI and EXE builder |
 | `modules/` | Image modification modules |
 | `assets/` | `Config.json`, `Background.png` |
-| `docs/` | Status, modules, return to 2.7 |
-| `tools/` | HR Rescue, NCM diagnostics, backup utilities |
+| `docs/` | Status, modules and return-to-2.7 guides |
+| `tools/` | HR Rescue, NCM diagnostics and backup tools |
 | `nexuscore.lock` | Required NexusCore version/API |
 
-## Requirements
+## Features / Modules for everyday use
 
-- **Windows 10/11** (tested environment).
-- **Python 3.10+**
-- **tkinter** for the GUI.
-- NexusCore installed, at `../nexuscore`, or located through `NEXUSCORE_PATH`.
-- Compression can take several minutes and use about **1 GB of free RAM**.
+### NexusDIAG: diagnostic tool
 
-## Option A: graphical menu (recommended)
+Hardware diagnostics and monitoring for device operating status:
 
-Open `Renexus_Menu.exe`. Select Flex/MX5 files (`.zip`, `.exe`, `Update.img`) or enable automatic download. Use bundled ARM `sqlite3`. Adjust modules (all selected by default), optionally, for dev, provide an **SSH public key** `.pub`, choose an output folder, run **Check modules**, then **Generate package (FirmwareUpdater)**.
+- CPU core usage.
+- Free, used and cached RAM.
+- Operating temperature.
+- Thermal throttling detection.
+- Memory overflow detection.
 
-The menu extracts official ZIP files and detects their contents. If `sqlite3` is missing while `diag` is selected, the build fails or asks for the file. Selecting `ssh-key` without a `.pub` may continue without the SSH argument and display a warning.
+### NexusNET: USB networking
 
-## Option B: build the menu EXE
+Provides network connectivity through a computer over USB without built-in Wi-Fi.
 
-From the Renexus repository root, install Python 3.10+ with **tcl/tk and IDLE** and **Add python.exe to PATH**. NexusCore at `../nexuscore` and ARM `sqlite3` at `assets/sqlite3` (preferred) or `tools/sqlite3` are recommended. Run `build_menu_exe.bat`; output is `dist\Renexus_Menu.exe`.
+### Compatibility modes
 
-The BAT looks for `py -3.12`, `py -3` or `python`; checks tkinter, creates `.venv`, installs PyInstaller, includes NexusCore and sqlite3 when present, and bundles the GUI using `--onefile --windowed`. If it fails, the window stays open; check PATH, tkinter, working directory, NexusCore and dependencies.
+| Protocol | Intended compatibility |
+|---|---|
+| **RNDIS** | Windows 10 and earlier |
+| **ECM** | macOS and Android (Android not yet tested) |
+| **NCM** | Windows 11 |
+| **Automode** | Automatic protocol detection |
 
-## Option C: command line
+**Automode** cycles through RNDIS, ECM and NCM until a ping succeeds. This slows connection initialization and is recommended mainly for use across operating systems.
 
-```powershell
-python -m renexus check
-python -m renexus build --flex "RUTA/Flex.zip" --mx5 "RUTA/MX5.zip" --out salida --sqlite3 "RUTA/sqlite3"
-python -m renexus build --flex "RUTA/Flex.zip" --mx5 "RUTA/MX5.zip" --out salida --sqlite3 "RUTA/sqlite3" --ssh-pubkey "RUTA/id_ed25519.pub"
-```
+**Manual selection:** edit `mx5net.mode` in the device's root directory.
 
-`--sqlite3` is required by the current CLI for `diag`. `--ssh-pubkey` is optional and must reference a **public key only**. The build checks compatibility with `nexuscore.lock`.
+### Connectivity modes
 
-## Included modules
+**Offline:** Local PC-to-pedalboard connection without Internet, using IP `192.168.7.2`. Enables web editor access.
 
-# NexusDIAG – Diagnostic Tool
+**Online:** Shares the computer's Internet through Windows Internet Connection Sharing (ICS), using IP `192.168.137.2`. ICS must be enabled on the host. Supports Dropbox, Tidal, drum kit package activation, HR Cloud and TONE3K, through the web editor or directly on the pedalboard while connected to an Internet-enabled computer.
 
-A hardware diagnostic and monitoring utility designed to provide detailed information about the device's operating status.
-
-**Monitored parameters:**
-
-* CPU core utilization.
-* RAM status: free, used, and cached memory.
-* Operating temperature.
-* Thermal throttling detection.
-* Memory overflow detection.
-
-# NexusNET – USB Network Host
-
-Implementation of a USB network host that emulates a network connection through a computer, providing network connectivity to the pedalboard without requiring a built-in Wi-Fi interface.
-
-# Compatibility Modes
-
-NexusNET supports multiple connection protocols to ensure compatibility with different operating systems:
-
-|Protocol|Intended Compatibility|
-|:-|:-|
-|**RNDIS**|Windows 10 and earlier versions|
-|**ECM**|macOS and Android (Android support pending testing)|
-|**NCM**|Windows 11|
-|**Automode**|Automatic protocol detection|
-
-**Automode:** Automatically cycles through RNDIS, ECM, and NCM until a successful ping response is received. This process increases connection initialization time, so it is recommended only when using the device across multiple operating systems.
-
-**Manual Selection:** Users can also manually specify the connection protocol by editing the `nexusnet.mode` configuration file, located in the device's root directory.
-
-# Connectivity Modes
-
-NexusNET supports two operating modes:
-
-**A. Offline Mode**
-
-Establishes a local connection between the computer and the pedalboard without requiring Internet access, use the IP: 192.168.7.2
-
-* Enables access to the web editor.
-
-**B. Online Mode**
-
-Allows the pedalboard to share the computer's Internet connection through Windows Internet Connection Sharing (ICS). Use the IP 192.168.137.2
-
-* Requires Internet Connection Sharing to be enabled on the host computer.
-* Provides access to online services and Internet-dependent features.
-
-Available features in this mode include:
-
-* Dropbox integration.
-* Tidal access.
-* Drum kit package activation.
-* HR Cloud access.
-* TONE3K access.
-
-These features can be accessed both through the web editor and directly from the pedalboard, provided the device remains connected to a computer with Internet access.
 ### `evil-gates`
 
-Binary patches to `/usr/Evil/Evil` checked against original SHA256 and offsets in `patches.json`: `isConnected`, `isWindows`, DEV menu access and invalidation of three QV4 units. Does not contain the Evil binary; the exact mapping of QV4 bytes to QML patches is not established.
+Binary patches to `/usr/Evil/Evil`, checked against the original SHA256 and offsets in `patches.json`: `isConnected` and `isWindows`.
 
 ### `dns-no-dnssec`
 
-Replaces `/etc/systemd/resolved.conf` with `DNSSEC=no` and `DNSOverTLS=no` to avoid some DNS failures, such as with Windows Internet sharing.
+Replaces `/etc/systemd/resolved.conf` with `DNSSEC=no` and `DNSOverTLS=no` to address certain DNS failures, such as when sharing Internet from Windows.
+
+## Advanced modules for development
 
 ### `ssh-key`
 
-Appends an OpenSSH public key to `/root/.ssh/authorized_keys` using `ssh_pubkey`. Performs basic format validation and rejects private keys. Never share a private key.
+Adds an OpenSSH public key to `/root/.ssh/authorized_keys` via `ssh_pubkey`. Performs basic format checks and rejects private keys. Never share your private key.
+
+### `timesync` (beta)
+
+Helps `systemd-timesyncd` obtain the correct time once a network route is available (fallback NTP servers and automatic retries). After time is validated, stops the time service for the rest of the session. It does not set the clock at boot or save the time. Useful when HR Cloud sign-in hangs because the clock is incorrect. Details: `docs/README_timesync.md`.
 
 ## HR Rescue
 
-**HR Rescue**, under `tools/hr-rescue`, is a separate GUI/CLI tool for generating and validating a rescue `Update.img` from official 2.7 firmware or a user-provided image.
+Independent GUI/CLI tool for building and validating a rescue `Update.img` from official 2.7 firmware or a user-provided image.
 
-- **Volver v3 (`--wipe`)**: wipes the data partition on first boot (presets, database, `usb.img`, 5.x leftovers); can restore a supplied `evil.db` and keeps the factory DB if restoration fails. **Wiping is irreversible.**
-- **USB diagnostic network**: RNDIS (Windows 10), NCM (Windows 11), ECM (macOS); device `192.168.7.1/24`; passwordless root console on port `2323`, USB only. If active rescue mode, Evil engine remaining on the logo as expected for search clues on the device without a bootloop.
-- **Validation**: FIT structure, hashes, ext4, scripts and key files; produces `VALIDACION.txt`.
-- **Console**: suggested/interactive commands and reboot to update mode.
-
-```powershell
-python -m hrrescue
-python -m hrrescue build --model pedalboard --wipe --yes --db evil.db --net ncm
-python -m hrrescue build --src MiUpdate.img --net rndis
-python -m hrrescue validate Update.img
-python -m hrrescue console --suggested
-python -m hrrescue console --reboot-loader
-```
-
-`tools/hr-rescue/build_exe.bat` → `dist/HR_Rescue.exe`.
-
-**Caution:** Not every function has been tested on every model; Gigboard has no footswitch recovery mode. Before using the console, set the PC USB interface to static IP `192.168.7.2/24`.
-
-## Recommended workflow
-
-1. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`.
-2. Prepare a NexusCore version matching `nexuscore.lock`.
-3. Obtain official Flex 5.2.0 and MX5 2.7 updaters and the correct ARM `sqlite3`.
-4. Build via menu or CLI and inspect `construccion.json`.
-5. Use `FirmwareUpdater.exe` with the MX5 in update mode.
+- **Volver v3 (`--wipe`)** wipes the data partition at first boot (presets, database, `usb.img`, 5.x remnants). Can restore a supplied `evil.db` and preserves the factory database if restoration fails. **Wiping is irreversible.**
+- **USB diagnostic networking:** RNDIS (Windows 10), NCM (Windows 11), ECM (macOS), device `192.168.7.1/24`, passwordless root console on port `2323`, USB only. In active rescue mode, Evil remaining on the logo is expected while diagnosing without a boot loop.
+- **Validation:** checks FIT structure, hashes, ext4, scripts and essential files; produces `VALIDACION.txt`.
+- **Console:** suggested or interactive commands and reboot to update mode.
 
 ## Troubleshooting
 
-| Issue | Check |
+| Issue / question | Check / answer |
 |---|---|
-| NexusCore not found | Use `../nexuscore` or `NEXUSCORE_PATH`. |
-| `nexuscore.lock` mismatch | Install the required version. |
-| tkinter missing | Reinstall Python with **tcl/tk and IDLE**. |
-| `diag` fails | Check the ARM binary and SHA1. |
-| `FirmwareUpdater.exe` missing | Supply the Windows MX5 `.exe`/`.zip` updater. |
-| Slow build / high RAM | xz compression can take minutes and use ~1 GB. |
+| FirmwareUpdater stops at 70% | Associated with a verification loop. Close FirmwareUpdater using Task Manager without disconnecting the pedalboard, then restart the program's installation process. |
+| Can I load my 2.7 rigs? | No. Version 2.7 data uses a different format from 5.2. It may be readable but causes multiple system errors. |
+| First boot takes a long time | Normal: the device must create the new firmware's data. |
+| Slow startup or shutdown | Associated with NexusDIAG saving a long log of the previous session. Install ReNexus without the DIAG module to avoid it. |
+| Can I install on Gigboard or Pedalboard? | Only MX5 is currently available. Gigboard and Pedalboard remain under testing and development. |
+| Problems with ICS | Every computer has different settings, so ICS cannot be guaranteed everywhere. Contact the project for help diagnosing web access problems. |
 
-## Status and limitations
+## Issue reporting
 
-**Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
-
-## Troubleshooting NexusNET
-Some general problems during testing caused by the OS have already been reported and successfully fixed, if you have problems related to using nexusnet, check the `docs/Common fixes.md` 
-
-## Legal and safety notice
-
-**Warning:** Unofficial project. Modified firmware can render the device unusable. Read `docs/ESTADO.md` and `docs/VOLVER_A_2.7.md`, back up your data and understand your model’s recovery options before flashing. No proprietary firmware is distributed.
+Some OS-related issues found during testing have been reported and resolved. For NexusNET issues, see `docs/Common Fixes.md`.
 
 ## Credits
-Thank you to all the MX5 testers who for a month and a half helped verify the stability and functionality of the core and its modules.
-Also, thank you for the work of the following repos that inspired the development of this project:
 
-Tertimun, for providing the kernels and documentation to know how to start porting to Gigboard and Pedalboard:
-(https://github.com/tertiumndatur/linux-kernel-rk3288)
+Thanks to everyone who tested the MX5 for a month and a half and helped verify the stability and operation of the core and its modules.
 
-TicT4x, for developing bridge, which allowed us to gather all the necessary data about the MX5 hardware before starting development:
-(https://github.com/TicT4x/MX-Edit)
+Thanks also to projects that inspired this work:
+
+- **Tertimun**, for kernels and documentation that helped start porting to Gigboard and Pedalboard: [linux-kernel-rk3288](https://github.com/tertiumndatur/linux-kernel-rk3288).
+- **TicT4x**, for Bridge, which enabled collection of MX5 hardware information before development began: [MX-Edit](https://github.com/TicT4x/MX-Edit).

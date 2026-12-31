@@ -137,6 +137,7 @@ python -m PyInstaller --noconfirm --onefile --windowed --name Renexus_Menu ^
   --hidden-import nexuscore.vendor.fitpatch ^
   --hidden-import nexuscore.vendor.sevenzip ^
   --hidden-import nexuscore.vendor.xzblocks ^
+  --hidden-import uuid --hidden-import lzma --hidden-import zlib --hidden-import hashlib --hidden-import struct --hidden-import json --hidden-import zipfile --hidden-import tempfile --hidden-import ctypes --hidden-import queue --hidden-import concurrent.futures --hidden-import urllib.request --hidden-import importlib.util --hidden-import argparse --hidden-import traceback ^
   --exclude-module numpy --exclude-module PIL --exclude-module matplotlib ^
   run_renexus_menu.py
 if errorlevel 1 goto :err

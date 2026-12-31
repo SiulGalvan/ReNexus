@@ -1,6 +1,6 @@
 # evil-gates — unlocking Evil 5.2 features on the MX5
 
-Version 0.8.1 · build order 50
+Version 0.8.2 · build order 50
 
 ## Quick guide
 
@@ -8,7 +8,6 @@ Version 0.8.1 · build order 50
 
 - Evil considers the pedal connected to the network (so online features such as HeadRush Cloud are available),
 - the "is Windows" check passes,
-- the developer (DEV) menu is accessible.
 
 **What you need to do.** Nothing. The module is applied automatically at install time and has no settings.
 
@@ -19,7 +18,7 @@ Version 0.8.1 · build order 50
 
 ## How it works
 
-`patches.json` lists eight patches. Each entry has the file offset (`desde`), the length, the SHA-256 of the original bytes and the replacement bytes in hex. The module builds a list of `(offset, ("sha256", original_hash), new_bytes)` and applies it with the engine's `patch_bytes` to `/usr/Evil/Evil`. A patch is applied only if the SHA-256 of the bytes currently at that offset equals the recorded value.
+`patches.json` lists five patches. Each entry has the file offset (`desde`), the length, the SHA-256 of the original bytes and the replacement bytes in hex. The module builds a list of `(offset, ("sha256", original_hash), new_bytes)` and applies it with the engine's `patch_bytes` to `/usr/Evil/Evil`. A patch is applied only if the SHA-256 of the bytes currently at that offset equals the recorded value.
 
 | Offset | Length | Kind | Replacement |
 |---|---|---|---|
@@ -27,9 +26,6 @@ Version 0.8.1 · build order 50
 | `0x193e654` | 28 | QML text | `true` padded with spaces |
 | `0x193e961` | 28 | QML text | `true` padded with spaces |
 | `0x21ff8f8` | 16 | QML text | `true` padded with spaces |
-| `0x2253a9c` | 63 | QML text | `true` padded with spaces |
-| `0x25ab763` | 1 | QV4 unit | `x` |
-| `0x29eddd6` | 1 | QV4 unit | `X` |
 | `0x29f0866` | 1 | QV4 unit | `X` |
 
 ### 1. Native check (C++)
@@ -38,17 +34,17 @@ The function at `0x1478968` (Evil's `isConnected` check) is replaced by a stub t
 
 ### 2. QML expressions
 
-Evil's user interface is written in QML and the source text is embedded in the executable. Four expressions that control the network state, the Windows check and access to the DEV menu are replaced with the literal `true`. The replacement is padded with spaces to the same length as the original so that no offsets in the file move.
+Evil's user interface is written in QML and the source text is embedded in the executable. Three expressions that control the network state and the Windows check are replaced with the literal `true`. The replacement is padded with spaces to the same length as the original so that no offsets in the file move.
 
 ### 3. Precompiled QML units (QV4)
 
-Qt can ship QML as precompiled units. If a precompiled copy of a patched expression were still accepted, it would be used instead of the patched source text and the QML patch would have no effect on that screen. The module therefore changes a single byte in each of three precompiled units (`0x25ab763`, `0x29eddd6`, `0x29f0866`) so that Qt no longer accepts those units and compiles the patched source text at run time instead.
+Qt can ship QML as precompiled units. If a precompiled copy of a patched expression were still accepted, it would be used instead of the patched source text and the QML patch would have no effect on that screen. The module therefore changes a single byte in the name entry of the Activations page unit (`0x29f0866`, in `/Pages/GlobalSettingsItems/ActivationsSubPage.qml`) so that Qt no longer finds that unit and compiles the patched source text at run time instead.
 
-These three single-byte changes are not assigned one-to-one to the individual QML patches, so they are kept together with them in one module and applied as a set.
+The developer (DEV) menu is a separate optional module, `dev`, with its own patches.
 
 ### Safety properties
 
 - **Same length everywhere**: no patch changes the size of the file or moves any other data.
 - **Exact match required**: each patch records the SHA-256 of the original bytes, and the build refuses to apply it to anything else.
-- **Declared ranges**: `module.json` lists all eight byte ranges. The NexusCore claim system stops the build if another module declares an overlapping range of `/usr/Evil/Evil`.
+- **Declared ranges**: `module.json` lists all five byte ranges. The NexusCore claim system stops the build if another module declares an overlapping range of `/usr/Evil/Evil`.
 - **No third-party content**: only hashes and replacement bytes are stored in the repository.

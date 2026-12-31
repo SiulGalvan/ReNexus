@@ -1,6 +1,6 @@
 # nexusnet — USB network for the MX5
 
-Version 0.8.1 · build order 20
+Version 0.9.0 · build order 20
 
 ## Quick guide
 
@@ -13,13 +13,13 @@ Version 0.8.1 · build order 20
 2. Connect the USB cable. About half a minute after the pedal boots, a new network adapter appears on your computer.
 3. The pedal can be reached at **192.168.7.1**. When you use Windows "Internet Connection Sharing", it is also reachable at **192.168.137.2**.
 
-**Choosing the connection type.** Different computers prefer different USB network types. The default is `rndis`, which suits Windows 10. To change it, create a one-line text file named `mx5net.mode`:
+**Choosing the connection type.** Different computers prefer different USB network types. The type is chosen when the package is built (in Renexus Menu, the *USB network mode* box that appears when `nexusnet` is ticked; on the command line, `--net-mode`), and it is `rndis` by default. You can change it later without rebuilding by creating a one-line text file named `mx5net.mode`, which takes priority over the built-in choice:
 
 | Your computer | Put this in the file |
 |---|---|
-| Windows 10 | `rndis` (default, no file needed) |
-| Windows 11, macOS, Linux | `ncm` |
-| macOS, Linux (alternative) | `ecm` |
+| Windows 10 | `rndis` |
+| Windows 11 | `ncm` |
+| macOS, Android | `ecm` |
 | Not sure | `auto` (tries each type until traffic flows) |
 
 Save the file in the root of the **HeadRush** USB disk that the pedal shows on your computer (USB-disk mode), or in `/data/Evil/mx5net.mode` on the pedal. The new type is applied while the pedal runs, as long as the HeadRush disk is mounted; otherwise it is applied the next time you reconnect the cable.
@@ -73,7 +73,7 @@ Once the gadget is up, the pedal's interface gets `192.168.7.1/24`, plus an opti
 
 ### Mode file parsing
 
-`mx5net.mode` is read from `/data/Evil/usb_mnt/mx5net.mode` (the HeadRush disk) first, then `/data/Evil/mx5net.mode`. The first readable file whose first word is a valid mode (`rndis`, `ecm`, `ncm`, `auto`) wins. Keys are case-insensitive. Invalid `ip=` or `mac=` values are ignored and logged. Addresses starting with `0.`, `127.` or `255.`, or equal to the module's own addresses, are rejected; the prefix length must be 1–30. A MAC must be unicast and different from the pedal-side MAC.
+`mx5net.mode` is read from `/data/Evil/usb_mnt/mx5net.mode` (the HeadRush disk) first, then `/data/Evil/mx5net.mode`, and finally `/usr/Evil/mx5net.default`, the one-word file the build writes with the mode chosen for the package (`rndis`, `ecm`, `ncm` or `auto`; `rndis` if none was chosen). The first readable file whose first word is a valid mode (`rndis`, `ecm`, `ncm`, `auto`) wins. Keys are case-insensitive. Invalid `ip=` or `mac=` values are ignored and logged. Addresses starting with `0.`, `127.` or `255.`, or equal to the module's own addresses, are rejected; the prefix length must be 1–30. A MAC must be unicast and different from the pedal-side MAC.
 
 When the mode changes while the gadget is up and the HeadRush disk is mounted, the daemon logs the change, removes the gadget and recreates it in the new mode.
 

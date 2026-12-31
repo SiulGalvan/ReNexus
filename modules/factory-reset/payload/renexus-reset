@@ -1,0 +1,36 @@
+#!/bin/sh
+# renexus-reset - factory reset: empties the data partition (/data) once per package.
+# Runs very early (before the /etc and /var overlays are mounted) and deletes for real instead of moving,
+# so it also works when the partition is full. Keeps lost+found and the renexus-reset.* marks.
+# Never blocks the boot; if something cannot be deleted it retries at the next boot.
+# @ID@ is replaced at build time: every generated package has its own ID, so it resets once per package.
+ID=@ID@
+AZ=${RX_AZ:-/data}
+MARK=$AZ/renexus-reset.mark
+log() { echo "renexus-reset: $1"; logger -t renexus-reset -- "$1" 2>/dev/null; }
+
+case "$ID" in @*) exit 0;; esac
+[ -d "$AZ" ] || exit 0
+# only on the mounted data partition (never on the empty mount point)
+if [ -z "$RX_NOMNT" ]; then
+	mountpoint -q "$AZ" || { log "$AZ is not mounted: skipped"; exit 0; }
+fi
+[ "$(cat "$MARK" 2>/dev/null)" = "$ID" ] && exit 0
+
+log "start ($ID); free before: $(df -k "$AZ" 2>/dev/null | awk 'NR==2{print $4" KiB"}')"
+bad=0
+for p in "$AZ"/.[!.]* "$AZ"/..?* "$AZ"/*; do
+	[ -e "$p" ] || [ -L "$p" ] || continue
+	case "${p##*/}" in lost+found|renexus-reset.*) continue;; esac
+	rm -rf -- "$p" 2>/dev/null
+	if [ -e "$p" ] || [ -L "$p" ]; then bad=$((bad + 1)); log "could NOT delete $p"; fi
+done
+log "free after: $(df -k "$AZ" 2>/dev/null | awk 'NR==2{print $4" KiB"}'); failures: $bad"
+if [ "$bad" -eq 0 ]; then
+	echo "$ID" > "$MARK"
+	log "done"
+else
+	log "some items were left: will retry at the next boot"
+fi
+sync
+exit 0

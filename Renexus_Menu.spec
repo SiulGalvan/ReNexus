@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_submodules
 
 datas = [('renexus', 'renexus'), ('renexus_menu', 'renexus_menu'), ('assets', 'assets'), ('modules', 'modules'), ('nexuscore.lock', '.'), ('assets/sqlite3', 'assets')]
-hiddenimports = ['nexuscore', 'nexuscore.build', 'nexuscore.engine', 'nexuscore.core_module', 'nexuscore.az', 'nexuscore.fdt', 'nexuscore.sfx', 'nexuscore.ext4x', 'nexuscore.vendor', 'nexuscore.vendor.ext4', 'nexuscore.vendor.fitpatch', 'nexuscore.vendor.sevenzip', 'nexuscore.vendor.xzblocks']
+hiddenimports = ['nexuscore', 'nexuscore.build', 'nexuscore.engine', 'nexuscore.core_module', 'nexuscore.az', 'nexuscore.fdt', 'nexuscore.sfx', 'nexuscore.ext4x', 'nexuscore.vendor', 'nexuscore.vendor.ext4', 'nexuscore.vendor.fitpatch', 'nexuscore.vendor.sevenzip', 'nexuscore.vendor.xzblocks', 'uuid', 'lzma', 'zlib', 'hashlib', 'struct', 'json', 'zipfile', 'tempfile', 'ctypes', 'queue', 'concurrent.futures', 'urllib.request', 'importlib.util', 'argparse', 'traceback']
 datas += collect_data_files('nexuscore')
 hiddenimports += collect_submodules('nexuscore')
 

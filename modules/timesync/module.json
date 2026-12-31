@@ -1,0 +1,27 @@
+{
+  "id": "timesync",
+  "version": "0.1.1",
+  "beta": true,
+  "api": 1,
+  "order": 40,
+  "owner": "renexus",
+  "descripcion": "BETA. Ayuda a que NTP sincronice la hora cuando hay red (servidores de respaldo y reintentos) y se retira en cuanto la hora queda validada en la sesión. No toca el reloj en el arranque ni guarda la hora.",
+  "toca": [
+    {
+      "tipo": "file",
+      "ruta": "/usr/sbin/nexus-time"
+    },
+    {
+      "tipo": "file",
+      "ruta": "/usr/lib/systemd/system/nexus-time.service"
+    },
+    {
+      "tipo": "file",
+      "ruta": "/usr/lib/systemd/system/multi-user.target.wants/nexus-time.service"
+    },
+    {
+      "tipo": "file",
+      "ruta": "/etc/systemd/timesyncd.conf"
+    }
+  ]
+}

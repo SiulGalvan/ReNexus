@@ -25,7 +25,7 @@ MACDEF=00:11:22:33:44:51        # MAC que ve el host: SIN bit 'administrada loca
 MACLEG=02:11:22:33:44:51        # la de versiones <= 0.8.0 (mac=legacy)
 MACDEV=02:11:22:33:44:52        # MAC del lado de la MX5
 IPADDR=192.168.7.1
-DEFMODE=rndis
+DEFMODE=rndis            # solo si no hay ningun archivo de modo; el instalador deja el elegido en /usr/Evil/mx5net.default
 IPINET=192.168.137.2     # IP de la MX5 en la red de 'Compartir conexion' (ICS) de Windows
 GWINET=192.168.137.1     # el PC en esa red
 DNSINET="192.168.137.1 1.1.1.1"
@@ -56,7 +56,7 @@ log() {
 # palabra sea un modo valido (el mismo que elige read_mode). Imprime vacio si no hay.
 read_opt() {
   _k="$1"
-  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode; do
+  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode /usr/Evil/mx5net.default; do
     [ -r "$f" ] || continue
     _l=""; read -r _l < "$f" 2>/dev/null
     _l=$(echo "$_l" | tr -d '\r' | tr 'A-Z' 'a-z')
@@ -109,7 +109,7 @@ pick_ip() {
 
 # Imprime el modo pedido (ecm|ncm|rndis); si no hay archivo valido, el modo por defecto.
 read_mode() {
-  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode; do
+  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode /usr/Evil/mx5net.default; do
     [ -r "$f" ] || continue
     M=""
     read -r M rest < "$f" 2>/dev/null
@@ -130,7 +130,7 @@ read_mode() {
 
 # 0 si el archivo mx5net.mode pide 'auto'
 want_auto() {
-  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode; do
+  for f in "$USBMNT/mx5net.mode" /data/Evil/mx5net.mode /usr/Evil/mx5net.default; do
     [ -r "$f" ] || continue
     M=""; read -r M rest < "$f" 2>/dev/null
     M=$(echo "$M" | tr -d '\r' | tr 'A-Z' 'a-z')

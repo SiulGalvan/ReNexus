@@ -1,0 +1,47 @@
+#!/bin/sh
+# nexus-time (beta): ayuda a que systemd-timesyncd sincronice la hora cuando hay red y se retira al lograrlo.
+#   - No toca el reloj en el arranque y no guarda la hora (la pedalera ya la conserva por su cuenta).
+#   - Cada 30 s: si NTP aun no sincronizo y hay ruta por defecto, reinicia systemd-timesyncd
+#     (1 min de espera las primeras 5 veces, despues cada 10 min).
+#   - En cuanto NTP sincroniza, detiene systemd-timesyncd y termina: en esa sesion no vuelve a pedir la hora.
+SYNCF=${NEXUS_TIME_SYNCED:-/run/systemd/timesync/synchronized}
+LOG=${NEXUS_TIME_LOG:-/data/Evil/nexus-time.log}
+TICK=${NEXUS_TIME_TICK:-30}
+
+log() {
+  logger -t nexus-time -- "$*" 2>/dev/null
+  [ -d "$(dirname "$LOG")" ] || return 0
+  echo "$(cut -d' ' -f1 /proc/uptime) $*" >> "$LOG" 2>/dev/null
+  [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 50000 ] && tail -n 200 "$LOG" > "$LOG.t" && mv -f "$LOG.t" "$LOG"
+  return 0
+}
+
+daemon() {
+  log "nexus-time iniciado: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
+  unsynced=0; tries=0
+  while :; do
+    sleep "$TICK"
+    if [ -e "$SYNCF" ]; then
+      log "hora validada por NTP: $(date -u '+%Y-%m-%d %H:%M:%S') UTC; detengo systemd-timesyncd hasta el proximo arranque"
+      systemctl stop systemd-timesyncd >/dev/null 2>&1
+      exit 0
+    fi
+    if ip route 2>/dev/null | grep -q '^default'; then
+      unsynced=$((unsynced + TICK))
+      wait=60; [ "$tries" -ge 5 ] && wait=600
+      if [ "$unsynced" -ge "$wait" ]; then
+        tries=$((tries + 1)); unsynced=0
+        log "hay ruta pero NTP no sincroniza: reinicio systemd-timesyncd (intento $tries)"
+        systemctl restart systemd-timesyncd >/dev/null 2>&1
+      fi
+    else
+      unsynced=0
+    fi
+  done
+}
+
+case "$1" in
+  daemon) daemon ;;
+  *) echo "Uso: $0 daemon" >&2; exit 2 ;;
+esac
+exit 0

@@ -1,0 +1,34 @@
+﻿name: Build macOS app
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build .app
+        run: |
+          chmod +x build_menu_mac.sh
+          ./build_menu_mac.sh
+
+      - name: Package (preserve symlinks)
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent Renexus_Menu.app Renexus_Menu-macOS.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Renexus_Menu-macOS
+          path: dist/Renexus_Menu-macOS.zip
+          if-no-files-found: error

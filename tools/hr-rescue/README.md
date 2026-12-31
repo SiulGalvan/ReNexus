@@ -36,7 +36,7 @@ GUI: `python -m hrrescue` (o `HR_Rescue.exe`). CLI:
     python -m hrrescue console --suggested        # o: console -f comandos.txt   /   console (interactivo)
 
 Para volver al modo actualización de firmware desde el rescate: `python -m hrrescue console --reboot-loader` o el botón
-"Reiniciar en modo actualización" (ejecuta `reboot loader`, el mismo comando que usa el menú de la pedalera; **no probado en hardware**).
+"Reiniciar en modo actualización" (ejecuta `reboot loader`, el mismo comando que usa el menú de la pedalera).
 
 La consola quita por defecto las líneas con `serial` (el log del kernel puede incluir el número de serie).
 Antes: IP fija del PC `192.168.7.2/24` en el adaptador de la pedalera, sin puerta de enlace.
@@ -44,10 +44,9 @@ Antes: IP fija del PC `192.168.7.2/24` en el adaptador de la pedalera, sin puert
 ## Compilar el .exe (en Windows con Python 3.12 + tkinter)
 `build_exe.bat` → `dist\HR_Rescue.exe`.
 
-## Qué NO está probado
-* Nada de esto se probó todavía como paquete completo en hardware, salvo la red USB NCM + consola en una Pedalboard.
-  El borrado a mano de los restos de la 5.x sí resolvió el arranque; el borrado automático solo se probó en
-  simulación (scripts con el busybox ARM de cada modelo bajo qemu).
+## Validación y límites
+* **Validado en hardware real**: la recuperación de un equipo que no arranca con HR Rescue funciona en los tres
+  modelos (MX5, Pedalboard y Gigboard).
 * La **descarga desde inMusic** no se pudo probar aquí (sin acceso a su CDN); las URLs y sha1 vienen de HR.FORGE.PATCHER.
   Se probó con los firmware 2.7 oficiales de MX5 (.exe) y Gigboard y con un Pedalboard Forge.
 * **Gigboard no tiene modo recuperación con pedales**: si no arranca, no se puede reinstalar así. Úsalo con cuidado.

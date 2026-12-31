@@ -1,0 +1,20 @@
+[
+  {
+    "desde": "0x2253a9c",
+    "largo": 63,
+    "sha256_original": "076cb3b2a08e812c8e60fb4c8ab817ef4e5ef89c078356646c545b2c065b5baf",
+    "nuevo_hex": "747275652020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+  },
+  {
+    "desde": "0x25ab763",
+    "largo": 1,
+    "sha256_original": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+    "nuevo_hex": "78"
+  },
+  {
+    "desde": "0x29eddd6",
+    "largo": 1,
+    "sha256_original": "333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3",
+    "nuevo_hex": "58"
+  }
+]

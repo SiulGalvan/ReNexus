@@ -1,0 +1,5 @@
+{
+  "id": "block-ota", "version": "0.1.0", "api": 1, "order": 70, "owner": "renexus",
+  "descripcion": "Bloquea la comprobación de actualizaciones automáticas de HeadRush (autoupdate.headrushfx.com) para que una actualización oficial no pise Renexus.",
+  "toca": [{"tipo": "file", "ruta": "/etc/hosts"}]
+}

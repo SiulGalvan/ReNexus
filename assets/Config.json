@@ -1,7 +1,7 @@
 {
     "config": {
         "appName": "ReNexus MX5",
-        "startButtonText": "Install ReNexus 0.8.1",
+        "startButtonText": "Install ReNexus 1.0.2",
         "deviceName": "HeadRush MX5",
         "notConnectedTitle": "HEADRUSH MX5 IS NOT DETECTED",
         "notConnectedSubtitle": "Put the HeadRush MX5 into firmware update mode and connect it to this computer via USB",

@@ -9,6 +9,11 @@ def _p(n):
 
 def apply(ctx):
     r = ctx.rootfs
+    mode = (ctx.params.get('net_mode') or 'rndis').strip().lower()
+    if mode not in ('rndis', 'ecm', 'ncm', 'auto'):
+        raise ValueError('net_mode debe ser rndis, ecm, ncm o auto (recibido: %r)' % mode)
+    # modo por defecto del paquete: lo pisa cualquier mx5net.mode del disco USB o de /data/Evil
+    r.write('/usr/Evil/mx5net.default', (mode + '\n').encode(), 0o100644)
     r.write(HOOK, _p('mx5net-usb.sh'), 0o100755)
     r.write('/usr/Evil/Scripts/mx5net-dhcp.script', _p('mx5net-dhcp.script'), 0o100755)
     r.write('/usr/lib/systemd/system/mx5net.service', _p('mx5net.service'), 0o100644)

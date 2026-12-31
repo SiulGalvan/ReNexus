@@ -1,0 +1,13 @@
+{
+  "id": "factory-reset",
+  "version": "0.1.0",
+  "api": 1,
+  "order": 10,
+  "owner": "renexus",
+  "descripcion": "Reset de fábrica en el primer arranque tras instalar: borra la partición de datos (presets, base de datos, disco USB interno, ajustes) una sola vez por paquete, antes de montar los overlays de /etc y /var. Irreversible.",
+  "toca": [
+    {"tipo": "file", "ruta": "/usr/sbin/renexus-reset"},
+    {"tipo": "file", "ruta": "/etc/systemd/system/renexus-reset.service"},
+    {"tipo": "file", "ruta": "/etc/systemd/system/local-fs.target.wants/renexus-reset.service"}
+  ]
+}
