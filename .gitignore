@@ -5,6 +5,7 @@ __pycache__/
 *.img.*
 *.exe
 *.xz
+!assets/*.xz
 *.pub.local
 build*/
 _trabajo/
